@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'DolphyIOS-v0.2.0-source.zip'
+      - 'DolphyIOS-v0.3.0-source.zip'
 
 permissions:
   contents: read
@@ -19,9 +19,9 @@ jobs:
 
       - name: Extract Dolphy iOS source archive
         run: |
-          test -f "$GITHUB_WORKSPACE/DolphyIOS-v0.2.0-source.zip"
+          test -f "$GITHUB_WORKSPACE/DolphyIOS-v0.3.0-source.zip"
           mkdir -p "$RUNNER_TEMP/dolphy-source"
-          unzip -q "$GITHUB_WORKSPACE/DolphyIOS-v0.2.0-source.zip" -d "$RUNNER_TEMP/dolphy-source"
+          unzip -q "$GITHUB_WORKSPACE/DolphyIOS-v0.3.0-source.zip" -d "$RUNNER_TEMP/dolphy-source"
           PROJECT_DIR="$RUNNER_TEMP/dolphy-source/DolphyIOS"
           test -d "$PROJECT_DIR/DolphyIOS.xcodeproj"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
