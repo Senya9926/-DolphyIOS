@@ -25,21 +25,11 @@ jobs:
           PROJECT_DIR="$RUNNER_TEMP/dolphy-source/DolphyIOS"
           test -d "$PROJECT_DIR/DolphyIOS.xcodeproj"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-      - name: Fix IRDatabase location
-        run: |
-          if [ -d "$PROJECT_DIR/IRDatabase" ] && [ ! -d "$PROJECT_DIR/Sources/IRDatabase" ]; then
-            mkdir -p "$PROJECT_DIR/Sources"
-            mv "$PROJECT_DIR/IRDatabase" "$PROJECT_DIR/Sources/IRDatabase"
-          fi
-          test -d "$PROJECT_DIR/Sources/IRDatabase"
             - name: Fix LANScannerView access level
         run: |
           FILE="$PROJECT_DIR/Sources/LANScannerView.swift"
 
-          if [ ! -f "$FILE" ]; then
-            echo "LANScannerView.swift not found"
-            exit 1
-          fi
+          test -f "$FILE"
 
           sed -i '' \
             's/^private struct LANServiceItem/struct LANServiceItem/' \
