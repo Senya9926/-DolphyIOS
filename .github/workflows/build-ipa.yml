@@ -1,70 +1,63 @@
 name: Build Dolphy iOS IPA
 
 on:
-  workflow_dispatch:
-  push:
-    paths:
-      - 'DolphyIOS-v0.3.0-source.zip'
+workflow_dispatch:
+push:
+paths:
+- ‘DolphyIOS-v0.3.0-source.zip’
 
 permissions:
-  contents: read
+contents: read
 
 jobs:
-  build:
-    runs-on: macos-26
+build:
+runs-on: macos-26
 
-    steps:
-      - name: Download repository files
-        uses: actions/checkout@v7
-
-      - name: Extract Dolphy iOS source archive
-        run: |
-          test -f "$GITHUB_WORKSPACE/DolphyIOS-v0.3.0-source.zip"
-          mkdir -p "$RUNNER_TEMP/dolphy-source"
-          unzip -q "$GITHUB_WORKSPACE/DolphyIOS-v0.3.0-source.zip" -d "$RUNNER_TEMP/dolphy-source"
-          PROJECT_DIR="$RUNNER_TEMP/dolphy-source/DolphyIOS"
-          test -d "$PROJECT_DIR/DolphyIOS.xcodeproj"
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-            - name: Fix LANScannerView access level
-        run: |
-          FILE="$PROJECT_DIR/Sources/LANScannerView.swift"
-
-          test -f "$FILE"
-
-          sed -i '' \
-            's/^private struct LANServiceItem/struct LANServiceItem/' \
-            "$FILE"
-
-          grep -n "struct LANServiceItem" "$FILE"
-      - name: Show Xcode version
-        run: xcodebuild -version
-
-      - name: Build unsigned iOS app
-        run: |
-          cd "$PROJECT_DIR"
-          xcodebuild \
-            -project DolphyIOS.xcodeproj \
-            -scheme DolphyIOS \
-            -sdk iphoneos \
-            -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
-            CODE_SIGNING_ALLOWED=NO \
-            build
-
-      - name: Package unsigned IPA
-        run: |
-          APP_PATH="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/DolphyIOS.app"
-          test -d "$APP_PATH"
-          mkdir -p "$RUNNER_TEMP/ipa/Payload"
-          ditto "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/DolphyIOS.app"
-          cd "$RUNNER_TEMP/ipa"
-          /usr/bin/zip -qry "$GITHUB_WORKSPACE/DolphyIOS-unsigned.ipa" Payload
-
-      - name: Upload IPA artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: DolphyIOS-unsigned-IPA
-          path: DolphyIOS-unsigned.ipa
-          if-no-files-found: error
-          retention-days: 14
+steps:
+  - name: Download repository files
+    uses: actions/checkout@v7
+  - name: Extract Dolphy iOS source archive
+    run: |
+      test -f "$GITHUB_WORKSPACE/DolphyIOS-v0.3.0-source.zip"
+      mkdir -p "$RUNNER_TEMP/dolphy-source"
+      unzip -q "$GITHUB_WORKSPACE/DolphyIOS-v0.3.0-source.zip" -d "$RUNNER_TEMP/dolphy-source"
+      PROJECT_DIR="$RUNNER_TEMP/dolphy-source/DolphyIOS"
+      test -d "$PROJECT_DIR/DolphyIOS.xcodeproj"
+      echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+  - name: Fix LANScannerView access level
+    run: |
+      FILE="$PROJECT_DIR/Sources/LANScannerView.swift"
+      test -f "$FILE"
+      sed -i '' \
+        's/^private struct LANServiceItem/struct LANServiceItem/' \
+        "$FILE"
+      grep -n "struct LANServiceItem" "$FILE"
+  - name: Show Xcode version
+    run: xcodebuild -version
+  - name: Build unsigned iOS app
+    run: |
+      cd "$PROJECT_DIR"
+      xcodebuild \
+        -project DolphyIOS.xcodeproj \
+        -scheme DolphyIOS \
+        -sdk iphoneos \
+        -configuration Release \
+        -destination 'generic/platform=iOS' \
+        -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+        CODE_SIGNING_ALLOWED=NO \
+        build
+  - name: Package unsigned IPA
+    run: |
+      APP_PATH="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/DolphyIOS.app"
+      test -d "$APP_PATH"
+      mkdir -p "$RUNNER_TEMP/ipa/Payload"
+      ditto "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/DolphyIOS.app"
+      cd "$RUNNER_TEMP/ipa"
+      /usr/bin/zip -qry "$GITHUB_WORKSPACE/DolphyIOS-unsigned.ipa" Payload
+  - name: Upload IPA artifact
+    uses: actions/upload-artifact@v7
+    with:
+      name: DolphyIOS-unsigned-IPA
+      path: DolphyIOS-unsigned.ipa
+      if-no-files-found: error
+      retention-days: 14
