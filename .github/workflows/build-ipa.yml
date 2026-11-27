@@ -32,6 +32,20 @@ jobs:
             mv "$PROJECT_DIR/IRDatabase" "$PROJECT_DIR/Sources/IRDatabase"
           fi
           test -d "$PROJECT_DIR/Sources/IRDatabase"
+                - name: Fix LANScannerView access level
+        run: |
+          FILE="$PROJECT_DIR/Sources/LANScannerView.swift"
+
+          if [ ! -f "$FILE" ]; then
+            echo "LANScannerView.swift not found"
+            exit 1
+          fi
+
+          sed -i '' \
+            's/^private struct LANServiceItem/struct LANServiceItem/' \
+            "$FILE"
+
+          grep -n "struct LANServiceItem" "$FILE"
       - name: Show Xcode version
         run: xcodebuild -version
 
